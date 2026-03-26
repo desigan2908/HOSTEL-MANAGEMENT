@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NestIQ — Hostel Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-page active">
+  <div class="login-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-icon"><i class="fa-solid fa-building-columns"></i></div>
+      <h1>NestIQ</h1>
+      <p>Hostel Management System</p>
+    </div>
+    <div class="login-form">
+      <div class="form-group">
+        <label><i class="fa-solid fa-user"></i> Username</label>
+        <input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label><i class="fa-solid fa-lock"></i> Password</label>
+        <div class="input-wrap">
+          <input type="password" id="loginPassword" placeholder="Enter your password"/>
+          <button class="toggle-pw" onclick="togglePassword()"><i class="fa-solid fa-eye" id="eyeIcon"></i></button>
+        </div>
+      </div>
+      <div class="login-meta">
+        <label class="remember"><input type="checkbox" checked/> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+      <button class="btn-login" onclick="handleLogin()">
+        <span>Sign In</span><i class="fa-solid fa-arrow-right"></i>
+      </button>
+      <p class="login-hint">Demo: use any username / password</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="app-layout hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon-sm"><i class="fa-solid fa-building-columns"></i></div>
+      <span class="brand-name">NestIQ</span>
+      <button class="sidebar-close" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+      <a class="nav-item active" onclick="navigate('dashboard')" data-page="dashboard">
+        <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+        <div class="nav-indicator"></div>
+      </a>
+      <a class="nav-item" onclick="navigate('students')" data-page="students">
+        <i class="fa-solid fa-user-graduate"></i><span>Students</span>
+        <div class="nav-indicator"></div>
+      </a>
+      <a class="nav-item" onclick="navigate('wardens')" data-page="wardens">
+        <i class="fa-solid fa-shield-halved"></i><span>Wardens</span>
+        <div class="nav-indicator"></div>
+      </a>
+      <a class="nav-item" onclick="navigate('rooms')" data-page="rooms">
+        <i class="fa-solid fa-door-open"></i><span>Rooms</span>
+        <div class="nav-indicator"></div>
+      </a>
+
+      <span class="nav-section-label">System</span>
+      <a class="nav-item" onclick="navigate('admin')" data-page="admin">
+        <i class="fa-solid fa-user-shield"></i><span>Admin</span>
+        <div class="nav-indicator"></div>
+      </a>
+      <a class="nav-item" onclick="handleLogout()">
+        <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="storage-bar">
+        <div class="storage-info"><span>Storage</span><span>68%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:68%"></div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay for mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- Main Content -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div class="breadcrumb" id="breadcrumb">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+          <i class="fa-solid fa-moon" id="themeIcon"></i>
+        </button>
+        <button class="notif-btn"><i class="fa-solid fa-bell"></i><span class="notif-dot"></span></button>
+        <div class="profile-drop" onclick="toggleProfileMenu()">
+          <div class="avatar">A</div>
+          <div class="profile-info">
+            <span class="profile-name">Admin</span>
+            <span class="profile-role">Super Admin</span>
+          </div>
+          <i class="fa-solid fa-chevron-down"></i>
+          <div class="profile-menu" id="profileMenu">
+            <a><i class="fa-solid fa-user"></i> My Profile</a>
+            <a><i class="fa-solid fa-gear"></i> Settings</a>
+            <hr/>
+            <a onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="content" id="content">
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h2>Good morning, Admin 👋</h2>
+            <p class="subtitle">Here's what's happening in your hostel today.</p>
+          </div>
+          <button class="btn-primary" onclick="refreshData()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" style="--accent:#6366f1">
+            <div class="stat-icon"><i class="fa-solid fa-user-graduate"></i></div>
+            <div class="stat-body">
+              <span class="stat-label">Total Students</span>
+              <h3 class="stat-value" id="totalStudents">—</h3>
+              <span class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> 12% this month</span>
+            </div>
+            <div class="stat-bg-icon"><i class="fa-solid fa-user-graduate"></i></div>
+          </div>
+          <div class="stat-card" style="--accent:#10b981">
+            <div class="stat-icon"><i class="fa-solid fa-door-open"></i></div>
+            <div class="stat-body">
+              <span class="stat-label">Available Rooms</span>
+              <h3 class="stat-value" id="availableRooms">—</h3>
+              <span class="stat-trend up"><i class="fa-solid fa-arrow-trend-up"></i> 3 new today</span>
+            </div>
+            <div class="stat-bg-icon"><i class="fa-solid fa-door-open"></i></div>
+          </div>
+          <div class="stat-card" style="--accent:#f59e0b">
+            <div class="stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="stat-body">
+              <span class="stat-label">Wardens</span>
+              <h3 class="stat-value" id="totalWardens">—</h3>
+              <span class="stat-trend neutral"><i class="fa-solid fa-minus"></i> No change</span>
+            </div>
+            <div class="stat-bg-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          </div>
+          <div class="stat-card" style="--accent:#ec4899">
+            <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="stat-body">
+              <span class="stat-label">Complaints</span>
+              <h3 class="stat-value">4</h3>
+              <span class="stat-trend down"><i class="fa-solid fa-arrow-trend-down"></i> 2 resolved</span>
+            </div>
+            <div class="stat-bg-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Occupancy Overview</h3>
+              <span class="badge badge-success">Live</span>
+            </div>
+            <div class="occupancy-visual">
+              <div class="occ-ring-wrap">
+                <svg viewBox="0 0 120 120" class="occ-ring">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border)" stroke-width="12"/>
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent-purple)" stroke-width="12"
+                    stroke-dasharray="251.2" stroke-dashoffset="75.36" stroke-linecap="round"
+                    transform="rotate(-90 60 60)" class="ring-arc"/>
+                </svg>
+                <div class="occ-ring-label"><span id="occPct">70%</span><small>Occupied</small></div>
+              </div>
+              <div class="occ-legend">
+                <div class="leg-item"><span class="dot" style="background:var(--accent-purple)"></span> Occupied</div>
+                <div class="leg-item"><span class="dot" style="background:var(--accent-green)"></span> Available</div>
+                <div class="leg-item"><span class="dot" style="background:var(--accent-amber)"></span> Reserved</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Activity</h3>
+              <a class="link-sm">View all</a>
+            </div>
+            <div class="activity-feed" id="activityFeed">
+              <div class="activity-item">
+                <div class="act-icon" style="--c:#6366f1"><i class="fa-solid fa-user-plus"></i></div>
+                <div class="act-body"><strong>New student added</strong><p>Room 204 · B Block</p></div>
+                <span class="act-time">2m ago</span>
+              </div>
+              <div class="activity-item">
+                <div class="act-icon" style="--c:#10b981"><i class="fa-solid fa-door-open"></i></div>
+                <div class="act-body"><strong>Room 108 vacated</strong><p>A Block · Available now</p></div>
+                <span class="act-time">1h ago</span>
+              </div>
+              <div class="activity-item">
+                <div class="act-icon" style="--c:#f59e0b"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="act-body"><strong>Warden assigned</strong><p>C Block · Mr. Ramesh</p></div>
+                <span class="act-time">3h ago</span>
+              </div>
+              <div class="activity-item">
+                <div class="act-icon" style="--c:#ec4899"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="act-body"><strong>Complaint filed</strong><p>Room 312 · Water issue</p></div>
+                <span class="act-time">5h ago</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card block-card">
+            <div class="card-header">
+              <h3>Block Overview</h3>
+            </div>
+            <div class="block-list">
+              <div class="block-row"><span class="block-name"><i class="fa-solid fa-building"></i> A Block</span><div class="block-bar"><div class="bb-fill" style="width:85%;--c:#6366f1"></div></div><span>85%</span></div>
+              <div class="block-row"><span class="block-name"><i class="fa-solid fa-building"></i> B Block</span><div class="block-bar"><div class="bb-fill" style="width:60%;--c:#10b981"></div></div><span>60%</span></div>
+              <div class="block-row"><span class="block-name"><i class="fa-solid fa-building"></i> C Block</span><div class="block-bar"><div class="bb-fill" style="width:45%;--c:#f59e0b"></div></div><span>45%</span></div>
+              <div class="block-row"><span class="block-name"><i class="fa-solid fa-building"></i> D Block</span><div class="block-bar"><div class="bb-fill" style="width:92%;--c:#ec4899"></div></div><span>92%</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENTS PAGE -->
+      <section class="page" id="page-students">
+        <div class="page-header">
+          <div>
+            <h2>Students</h2>
+            <p class="subtitle">Manage all student records</p>
+          </div>
+          <button class="btn-primary" onclick="openModal('studentModal')">
+            <i class="fa-solid fa-plus"></i> Add Student
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="search-wrap">
+              <i class="fa-solid fa-search"></i>
+              <input type="text" id="studentSearch" placeholder="Search students..." oninput="filterStudents()"/>
+            </div>
+            <div class="filter-wrap">
+              <select id="deptFilter" onchange="filterStudents()">
+                <option value="">All Departments</option>
+                <option>CSE</option><option>ECE</option><option>MECH</option><option>CIVIL</option><option>MBA</option>
+              </select>
+              <button class="btn-ghost" onclick="loadStudents()"><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Name</th><th>Dept</th><th>Room</th><th>Age</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentsBody">
+                <tr><td colspan="6" class="loading-row"><div class="spinner"></div> Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- WARDENS PAGE -->
+      <section class="page" id="page-wardens">
+        <div class="page-header">
+          <div>
+            <h2>Wardens</h2>
+            <p class="subtitle">Block supervisors and hostel staff</p>
+          </div>
+          <button class="btn-primary" onclick="openModal('wardenModal')">
+            <i class="fa-solid fa-plus"></i> Add Warden
+          </button>
+        </div>
+        <div class="warden-grid" id="wardenGrid">
+          <div class="wcard-skeleton"></div>
+          <div class="wcard-skeleton"></div>
+          <div class="wcard-skeleton"></div>
+        </div>
+      </section>
+
+      <!-- ROOMS PAGE -->
+      <section class="page" id="page-rooms">
+        <div class="page-header">
+          <div>
+            <h2>Room Management</h2>
+            <p class="subtitle">Allocate and monitor all hostel rooms</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn-ghost active-view" id="viewGrid" onclick="setRoomView('grid')"><i class="fa-solid fa-grid-2"></i></button>
+            <button class="btn-ghost" id="viewList" onclick="setRoomView('list')"><i class="fa-solid fa-list"></i></button>
+          </div>
+        </div>
+
+        <div class="room-filters">
+          <button class="chip active" onclick="filterRooms('all', this)">All</button>
+          <button class="chip" onclick="filterRooms('available', this)">Available</button>
+          <button class="chip" onclick="filterRooms('occupied', this)">Occupied</button>
+          <button class="chip" onclick="filterRooms('reserved', this)">Reserved</button>
+        </div>
+
+        <div class="rooms-grid" id="roomsGrid"></div>
+      </section>
+
+      <!-- ADMIN PAGE -->
+      <section class="page" id="page-admin">
+        <div class="page-header">
+          <div>
+            <h2>Admin Panel</h2>
+            <p class="subtitle">Manage admin accounts and system settings</p>
+          </div>
+          <button class="btn-primary" onclick="openModal('adminModal')">
+            <i class="fa-solid fa-plus"></i> Add Admin
+          </button>
+        </div>
+
+        <div class="admin-layout">
+          <div class="card admin-profile-card">
+            <div class="profile-avatar-lg">A</div>
+            <h3>Super Admin</h3>
+            <p class="role-badge"><i class="fa-solid fa-star"></i> Administrator</p>
+            <div class="profile-meta">
+              <div class="meta-item"><i class="fa-solid fa-envelope"></i> admin@nestiq.com</div>
+              <div class="meta-item"><i class="fa-solid fa-phone"></i> +91 98765 43210</div>
+              <div class="meta-item"><i class="fa-solid fa-calendar"></i> Joined Jan 2024</div>
+            </div>
+            <button class="btn-outline" style="width:100%"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+          </div>
+
+          <div class="card admin-list-card">
+            <div class="card-header"><h3>All Admins</h3></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>#</th><th>Username</th><th>Role</th><th>Actions</th></tr></thead>
+                <tbody id="adminsBody">
+                  <tr><td colspan="4" class="loading-row"><div class="spinner"></div> Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="modalBackdrop" onclick="closeAllModals()"></div>
+
+<!-- Add Student Modal -->
+<div class="modal" id="studentModal">
+  <div class="modal-header">
+    <h3><i class="fa-solid fa-user-plus"></i> Add Student</h3>
+    <button class="modal-close" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="s_name" placeholder="e.g. Arjun Kumar" />
+      </div>
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" id="s_age" placeholder="18" min="16" max="30"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Room Number</label>
+        <input type="number" id="s_room" placeholder="e.g. 204"/>
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select id="s_dept">
+          <option value="">Select Department</option>
+          <option>CSE</option><option>ECE</option><option>MECH</option><option>CIVIL</option><option>MBA</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-ghost" onclick="closeAllModals()">Cancel</button>
+    <button class="btn-primary" onclick="addStudent()"><i class="fa-solid fa-check"></i> Save Student</button>
+  </div>
+</div>
+
+<!-- Add Warden Modal -->
+<div class="modal" id="wardenModal">
+  <div class="modal-header">
+    <h3><i class="fa-solid fa-shield-halved"></i> Add Warden</h3>
+    <button class="modal-close" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="w_name" placeholder="e.g. Mr. Ramesh Kumar"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="w_phone" placeholder="+91 XXXXX XXXXX"/>
+      </div>
+      <div class="form-group">
+        <label>Assigned Block</label>
+        <select id="w_block">
+          <option value="">Select Block</option>
+          <option>A Block</option><option>B Block</option><option>C Block</option><option>D Block</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-ghost" onclick="closeAllModals()">Cancel</button>
+    <button class="btn-primary" onclick="addWarden()"><i class="fa-solid fa-check"></i> Save Warden</button>
+  </div>
+</div>
+
+<!-- Add Admin Modal -->
+<div class="modal" id="adminModal">
+  <div class="modal-header">
+    <h3><i class="fa-solid fa-user-shield"></i> Add Admin</h3>
+    <button class="modal-close" onclick="closeAllModals()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="a_user" placeholder="e.g. admin2"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="a_pass" placeholder="••••••••"/>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn-ghost" onclick="closeAllModals()">Cancel</button>
+    <button class="btn-primary" onclick="addAdmin()"><i class="fa-solid fa-check"></i> Save Admin</button>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
